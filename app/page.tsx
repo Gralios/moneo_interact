@@ -2,225 +2,287 @@
 
 import React, { useState } from "react";
 
+// Posições e tempos das partículas flutuantes (em laranja, branco e cinza)
+const PARTICLES = [
+  { id: 1, top: "15%", left: "45%", size: 4, duration: "7s", delay: "0s", color: "bg-orange-400" },
+  { id: 2, top: "35%", left: "65%", size: 3, duration: "9s", delay: "1.5s", color: "bg-white" },
+  { id: 3, top: "70%", left: "55%", size: 5, duration: "11s", delay: "0.5s", color: "bg-orange-500" },
+  { id: 4, top: "25%", left: "82%", size: 3, duration: "8s", delay: "2s", color: "bg-slate-300" },
+  { id: 5, top: "60%", left: "78%", size: 6, duration: "12s", delay: "3s", color: "bg-orange-300" },
+  { id: 6, top: "82%", left: "40%", size: 3, duration: "9s", delay: "1s", color: "bg-white" },
+  { id: 7, top: "48%", left: "52%", size: 4, duration: "10s", delay: "2.5s", color: "bg-slate-400" },
+  { id: 8, top: "18%", left: "60%", size: 5, duration: "8.5s", delay: "0.8s", color: "bg-orange-400" },
+  { id: 9, top: "75%", left: "88%", size: 4, duration: "10.5s", delay: "1.8s", color: "bg-white" },
+  { id: 10, top: "40%", left: "90%", size: 3, duration: "7.5s", delay: "3.2s", color: "bg-orange-400" },
+  { id: 11, top: "88%", left: "68%", size: 4, duration: "9.5s", delay: "0.3s", color: "bg-slate-300" },
+  { id: 12, top: "12%", left: "30%", size: 3, duration: "11s", delay: "2.2s", color: "bg-orange-300" },
+];
+
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    alert(`Tentando login no Interact com: ${email}`);
+    alert(`Entrando no Interact com o e-mail: ${email}`);
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#060B16] text-white flex flex-col lg:flex-row relative overflow-hidden font-sans select-none">
+    <div className="min-h-screen lg:h-screen w-full bg-[#060B16] text-white flex flex-col lg:flex-row relative overflow-x-hidden lg:overflow-hidden font-sans select-none">
+      {/* Animações CSS da Fumaça/Névoa e das Partículas */}
+      <style>{`
+        @keyframes smokeDrift1 {
+          0% { transform: translate(0px, 0px) scale(1); opacity: 0.35; }
+          50% { transform: translate(60px, -30px) scale(1.15); opacity: 0.55; }
+          100% { transform: translate(-20px, 20px) scale(0.95); opacity: 0.35; }
+        }
+        @keyframes smokeDrift2 {
+          0% { transform: translate(0px, 0px) scale(1.05); opacity: 0.25; }
+          50% { transform: translate(-70px, 40px) scale(1.2); opacity: 0.45; }
+          100% { transform: translate(30px, -25px) scale(0.95); opacity: 0.25; }
+        }
+        @keyframes floatParticle {
+          0%, 100% { transform: translateY(0px) translateX(0px); opacity: 0.2; }
+          50% { transform: translateY(-35px) translateX(15px); opacity: 0.85; }
+        }
+        .smoke-layer-1 {
+          animation: smokeDrift1 16s ease-in-out infinite alternate;
+        }
+        .smoke-layer-2 {
+          animation: smokeDrift2 22s ease-in-out infinite alternate;
+        }
+        .particle-float {
+          animation: floatParticle var(--duration) ease-in-out infinite;
+          animation-delay: var(--delay);
+        }
+      `}</style>
+
       {/* =========================================================
-          FUNDO ESPACIAL GLOBAL (Visível no Mobile e Desktop)
+          1. CAMADA DE FUNDO: IMAGEM OU GIF + FUMAÇA + PARTÍCULAS
       ========================================================= */}
-      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        {/* Brilho Azul-Marinho no topo esquerdo */}
-        <div className="absolute -top-32 -left-32 w-[550px] h-[550px] rounded-full bg-gradient-to-br from-[#1E3A8A]/40 via-[#0F172A]/20 to-transparent blur-3xl" />
+      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+        {/* 
+          👉 ESPAÇO PARA SUA IMAGEM OU GIF:
+          Quando tiver a imagem/gif, coloque na pasta "public" (ex: public/fundo.gif)
+          e descomente a tag <img> abaixo ou troque a URL:
+        */}
+        {/* 
+        <img
+          src="/fundo.gif"
+          alt="Background Interact"
+          className="w-full h-full object-cover object-center opacity-45"
+        /> 
+        */}
 
-        {/* Brilho Laranja suave no ambiente */}
-        <div className="absolute top-[25%] left-[25%] w-[350px] h-[350px] rounded-full bg-orange-500/10 blur-[130px]" />
+        {/* Gradiente base Azul-Marinho escuro */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_right,_#132347_0%,_#091224_55%,_#050914_100%)] opacity-90" />
 
-        {/* Planeta Principal no Canto Superior (Azul-Marinho + Luz Laranja) */}
-        <div className="absolute -top-16 -left-16 lg:top-8 lg:left-8 w-64 h-64 lg:w-88 lg:h-88 rounded-full bg-gradient-to-tr from-[#091326] via-[#1E3A8A] to-[#FB923C] shadow-[0_0_90px_rgba(249,115,22,0.25)] opacity-90">
-          {/* Textura interna do planeta */}
-          <div className="w-full h-full rounded-full bg-[radial-gradient(circle_at_75%_25%,rgba(255,255,255,0.22),transparent_55%)]" />
-        </div>
+        {/* Fade-in suave puxando do lado esquerdo */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#060B16] via-[#060B16]/85 to-transparent lg:w-8/12" />
 
-        {/* Anel Orbital em volta do Planeta */}
-        <div className="absolute top-12 -left-24 lg:top-36 lg:-left-10 w-[380px] lg:w-[540px] h-[90px] lg:h-[120px] border border-slate-400/20 rounded-[100%] -rotate-12" />
+        {/* --- CAMADAS DE FUMAÇA / NÉVOA LEVE SE DESLOCANDO --- */}
+        <div className="smoke-layer-1 absolute top-[10%] right-[5%] w-[600px] h-[450px] rounded-full bg-gradient-to-tr from-[#1E3A8A]/35 via-slate-500/15 to-transparent blur-[110px]" />
+        <div className="smoke-layer-2 absolute bottom-[5%] right-[15%] w-[550px] h-[400px] rounded-full bg-gradient-to-tl from-orange-500/20 via-amber-500/10 to-transparent blur-[120px]" />
+        <div className="smoke-layer-1 absolute top-[40%] left-[35%] w-[500px] h-[300px] rounded-full bg-slate-400/10 blur-[130px]" />
 
-        {/* Planeta Secundário (Tons de Cinza/Ardósia e Laranja) */}
-        <div className="hidden sm:block absolute top-[45%] left-[38%] w-24 h-24 rounded-full bg-gradient-to-b from-slate-300 via-slate-700 to-[#060B16] shadow-[0_0_40px_rgba(255,255,255,0.08)]">
-          <div className="absolute top-1/2 -left-5 w-36 h-7 border border-orange-400/30 rounded-[100%] rotate-12" />
-        </div>
-
-        {/* Planeta Menor Inferior */}
-        <div className="hidden lg:block absolute bottom-[22%] left-[12%] w-14 h-14 rounded-full bg-gradient-to-tr from-[#060B16] via-[#1E293B] to-orange-400/70 opacity-80" />
-
-        {/* Estrelas Cadentes (Meteoritos) */}
-        <div className="absolute top-[18%] left-[30%] w-28 h-[2px] bg-gradient-to-r from-transparent via-orange-300 to-white rotate-[35deg] opacity-70" />
-        <div className="hidden lg:block absolute bottom-[30%] left-[28%] w-36 h-[1.5px] bg-gradient-to-r from-transparent via-slate-300 to-white rotate-[35deg] opacity-50" />
-
-        {/* Pontos de Estrelas */}
-        <div className="absolute top-[14%] left-[48%] w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
-        <div className="absolute top-[65%] left-[18%] w-1 h-1 bg-orange-400 rounded-full" />
-        <div className="absolute top-[36%] left-[12%] w-1.5 h-1.5 bg-slate-300 rounded-full opacity-75" />
-        <div className="absolute bottom-[18%] left-[42%] w-2 h-2 bg-orange-300 rounded-full blur-[1px]" />
+        {/* --- PARTÍCULAS FLUTUANTES NA FRENTE DA IMAGEM --- */}
+        {PARTICLES.map((p) => (
+          <span
+            key={p.id}
+            style={
+              {
+                top: p.top,
+                left: p.left,
+                width: `${p.size}px`,
+                height: `${p.size}px`,
+                "--duration": p.duration,
+                "--delay": p.delay,
+              } as React.CSSProperties
+            }
+            className={`particle-float absolute rounded-full ${p.color} shadow-[0_0_12px_rgba(249,115,22,0.8)]`}
+          />
+        ))}
       </div>
 
       {/* =========================================================
-          COLUNA ESQUERDA: Ilustração + Logo + Frase (Desktop)
+          2. COLUNA ESQUERDA: CARD DE LOGIN (Tamanho Intermediário)
       ========================================================= */}
-      <div className="relative z-10 lg:w-7/12 flex flex-col justify-between p-8 lg:p-14">
-        {/* Logo no topo esquerdo */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-500/25 border border-orange-400/30">
-            <span className="font-black text-xl text-white tracking-tighter">
+      <div className="relative z-10 w-full lg:w-5/12 flex flex-col justify-between gap-4 p-5 sm:p-8 lg:py-6 lg:px-12 min-h-screen lg:h-full">
+        {/* Logo no Topo Esquerdo */}
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-500/25 border border-orange-400/30">
+            <span className="font-black text-lg sm:text-xl text-white tracking-tighter">
               I
             </span>
           </div>
           <div className="flex flex-col">
-            <span className="font-bold tracking-wider text-lg text-white leading-none">
+            <span className="font-bold tracking-wider text-base sm:text-lg text-white leading-none">
               INTERACT
             </span>
-            <span className="text-[10px] tracking-[0.25em] text-slate-400 uppercase mt-1">
-              Workspace
+            <span className="text-[9px] sm:text-[10px] tracking-[0.25em] text-slate-400 uppercase mt-0.5">
+              Plataforma
             </span>
           </div>
         </div>
 
-        {/* Chamada no canto inferior esquerdo (Igual ao "SIGN IN TO YOUR ADVENTURE!") */}
-        <div className="hidden lg:block mt-auto pt-64">
-          <h2 className="text-4xl xl:text-5xl font-extrabold tracking-tight leading-tight uppercase text-white">
-            ENTRE NA SUA <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-orange-500 to-amber-300">
-              NOVA JORNADA!
-            </span>
-          </h2>
-          <p className="text-slate-400 mt-3 max-w-md text-sm leading-relaxed">
-            Conecte seu ambiente de trabalho e de casa em uma única plataforma
-            rápida, moderna e sincronizada.
-          </p>
-        </div>
-      </div>
-
-      {/* =========================================================
-          COLUNA DIREITA: Formulário de Login
-      ========================================================= */}
-      <div className="relative z-10 flex-1 flex items-center justify-center p-6 sm:p-12 lg:p-16 bg-gradient-to-t from-[#060B16] via-[#060B16]/90 to-transparent lg:bg-none">
-        <div className="w-full max-w-md space-y-7 bg-[#0B1325]/80 lg:bg-[#0B1325]/50 backdrop-blur-xl p-8 sm:p-10 rounded-3xl border border-slate-800/80 shadow-2xl">
-          {/* Título Principal */}
+        {/* Card de Login (425px de largura e p-7 de espaço interno) */}
+        <div className="w-full max-w-[425px] my-auto mx-auto lg:mx-0 space-y-5 bg-[#0B1325]/75 backdrop-blur-xl p-6 sm:p-7 rounded-3xl border border-slate-800/90 shadow-[0_25px_70px_rgba(0,0,0,0.65)]">
+          {/* Cabeçalho do Card */}
           <div>
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white uppercase">
-              SIGN IN
+            <span className="inline-block text-xs font-bold uppercase tracking-widest text-orange-400 mb-1.5">
+              Bem-vindo de volta
+            </span>
+            <h1 className="text-2xl sm:text-[30px] font-extrabold tracking-tight text-white leading-tight">
+              Acesse sua conta
             </h1>
-            <p className="text-sm text-slate-300 mt-3 font-medium">
-              Entre com o seu endereço de e-mail
+            <p className="text-xs sm:text-[13px] text-slate-400 mt-1.5">
+              Insira suas credenciais abaixo para continuar no sistema.
             </p>
           </div>
 
           {/* Formulário */}
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Input de E-mail */}
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={1.8}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                  />
-                </svg>
+            {/* Campo de E-mail */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-300 tracking-wide">
+                E-mail
+              </label>
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-4 w-4 sm:h-[18px] sm:w-[18px]"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={1.8}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                    />
+                  </svg>
+                </div>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="email@grendene.com.br"
+                  className="w-full pl-11 pr-4 py-3 bg-[#121D35]/90 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                />
               </div>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="seunome@email.com"
-                className="w-full pl-12 pr-4 py-4 bg-[#131E36] border border-slate-700/70 rounded-xl text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
-              />
             </div>
 
-            {/* Input de Senha */}
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={1.8}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                  />
-                </svg>
+            {/* Campo de Senha */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-slate-300 tracking-wide">
+                  Senha
+                </label>
               </div>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Sua senha"
-                className="w-full pl-12 pr-4 py-4 bg-[#131E36] border border-slate-700/70 rounded-xl text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
-              />
+              <div className="relative">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-4 w-4 sm:h-[18px] sm:w-[18px]"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={1.8}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                    />
+                  </svg>
+                </div>
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Digite sua senha"
+                  className="w-full pl-11 pr-4 py-3 bg-[#121D35]/90 border border-slate-700/80 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all"
+                />
+              </div>
+              <div className="pt-0.5">
+                <a
+                  href="#"
+                  className="text-xs text-orange-400 hover:text-orange-300 font-medium transition-colors"
+                >
+                  Esqueceu a senha?
+                </a>
+              </div>
             </div>
 
-            {/* Botão Principal em Gradiente Laranja */}
+            {/* Checkbox Lembrar de mim */}
+            <div className="flex items-center justify-between pt-0.5">
+              <label className="flex items-center gap-2.5 cursor-pointer text-xs text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="w-4 h-4 rounded border-slate-600 bg-[#121D35] text-orange-500 focus:ring-orange-500 accent-orange-500 cursor-pointer"
+                />
+                Manter conectado neste computador
+              </label>
+            </div>
+
+            {/* Botão Principal Laranja */}
             <button
               type="submit"
-              className="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-base shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 active:scale-[0.99] transition-all cursor-pointer"
+              className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-orange-500 via-orange-600 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold text-sm sm:text-[15px] shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 active:scale-[0.99] transition-all cursor-pointer"
             >
-              Entrar
+              Entrar no Sistema
             </button>
           </form>
 
-          {/* Divisor */}
-          <div className="pt-3 border-t border-slate-800">
-            <p className="text-xs text-slate-400 mb-4">Ou continue com</p>
-
-            {/* Botões Sociais (Google e Facebook) */}
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                className="flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl bg-[#16223B] hover:bg-[#1E2E4F] border border-slate-700/60 text-white text-sm font-semibold transition-colors cursor-pointer"
+          {/* Rodapé do Card */}
+          <div className="pt-3.5 border-t border-slate-800/80 text-center">
+            <p className="text-xs text-slate-400">
+              Ao acessar, você concorda com nossos{" "}
+              <a
+                href="#"
+                className="text-orange-400 hover:text-orange-300 font-medium underline underline-offset-4"
               >
-                <svg className="w-4 h-4" viewBox="0 0 24 24">
-                  <path
-                    fill="#EA4335"
-                    d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"
-                  />
-                  <path
-                    fill="#4285F4"
-                    d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.7-2.9z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5L1.6 17c1.9 3.9 5.8 7 10.4 7z"
-                  />
-                </svg>
-                Google
-              </button>
+                Termos e Condições
+              </a>
+            </p>
+          </div>
+        </div>
 
-              <button
-                type="button"
-                className="flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl bg-[#16223B] hover:bg-[#1E2E4F] border border-slate-700/60 text-white text-sm font-semibold transition-colors cursor-pointer"
-              >
-                <svg className="w-4 h-4 fill-[#1877F2]" viewBox="0 0 24 24">
-                  <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                </svg>
-                Facebook
-              </button>
-            </div>
+        {/* Rodapé discreto da coluna esquerda */}
+        <p className="text-xs text-slate-500 hidden lg:block shrink-0">
+          © {new Date().getFullYear()} Interact. Todos os direitos reservados.
+        </p>
+      </div>
+
+      {/* =========================================================
+          3. COLUNA DIREITA: DESTAQUE SOBRE A IMAGEM / PARTÍCULAS
+      ========================================================= */}
+      <div className="hidden lg:flex relative z-10 flex-1 flex-col justify-end lg:py-8 lg:px-14 pointer-events-none">
+        <div className="w-full max-w-[410px] ml-auto text-right">
+          <div className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-800/60 border border-slate-700/70 backdrop-blur-md mb-3">
+            <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse" />
+            <span className="text-xs font-medium text-slate-300 leading-none">
+              Ambiente Sincronizado
+            </span>
           </div>
 
-          {/* Rodapé de Termos */}
-          <p className="text-xs text-slate-400 text-center sm:text-left">
-            Ao entrar, você concorda com nossos{" "}
-            <a
-              href="#"
-              className="text-orange-400 hover:text-orange-300 font-medium underline underline-offset-4"
-            >
-              Termos e Condições
-            </a>
+          <h2 className="text-3xl xl:text-[38px] font-extrabold tracking-tight leading-tight uppercase text-white drop-shadow-lg">
+            CONECTE-SE À <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 via-orange-500 to-amber-300">
+              SUA APLICAÇÃO
+            </span>
+          </h2>
+
+          <p className="text-slate-300/90 mt-2.5 text-sm leading-relaxed text-balance">
+            Monitore sensores, atuadores e processos de forma visual, segura e
+            unificada com a nova plataforma Interact 1.0.
           </p>
         </div>
       </div>
